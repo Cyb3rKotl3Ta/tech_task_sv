@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - User Data Management System{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="mb-3">
+            <i class="fas fa-cogs me-2"></i>
+            Administration
+        </h1>
+        <p class="text-muted">Manage data fetching and database operations</p>
+    </div>
+</div>
+
+<!-- Data Fetching Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-download me-2"></i>
+                    Data Fetching
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Trigger data fetching tasks from FakerAPI</p>
+
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-primary w-100" onclick="triggerTask('users')">
+                            <i class="fas fa-users me-2"></i>
+                            Fetch Users
+                        </button>
+                        <small class="text-muted">Fetches 20 new users from FakerAPI</small>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-success w-100" onclick="triggerTask('addresses')">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            Fetch Addresses
+                        </button>
+                        <small class="text-muted">Fetches addresses for existing users</small>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-warning w-100" onclick="triggerTask('credit-cards')">
+                            <i class="fas fa-credit-card me-2"></i>
+                            Fetch Credit Cards
+                        </button>
+                        <small class="text-muted">Generates credit cards for users</small>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <button class="btn btn-info w-100" onclick="triggerTask('all')">
+                            <i class="fas fa-sync me-2"></i>
+                            Fetch All Data
+                        </button>
+                        <small class="text-muted">Triggers all data fetch tasks</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Data Management Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-trash me-2"></i>
+                    Data Management
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Warning:</strong> These operations permanently delete data from the database.
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-danger w-100" onclick="deleteData('users')">
+                            <i class="fas fa-users me-2"></i>
+                            Delete All Users
+                        </button>
+                        <small class="text-muted">Deletes all users and related data</small>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-danger w-100" onclick="deleteData('addresses')">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            Delete All Addresses
+                        </button>
+                        <small class="text-muted">Deletes all address records</small>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-danger w-100" onclick="deleteData('credit-cards')">
+                            <i class="fas fa-credit-card me-2"></i>
+                            Delete All Credit Cards
+                        </button>
+                        <small class="text-muted">Deletes all credit card records</small>
+                    </div>
+                </div>
+
+                <!-- Delete All Data Button -->
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button class="btn btn-danger btn-lg w-100" onclick="deleteAllData()">
+                            <i class="fas fa-trash-alt me-2"></i>
+                            Delete All Data
+                        </button>
+                        <small class="text-muted d-block mt-2">Permanently deletes ALL users, addresses, and credit cards</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Task Status -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-tasks me-2"></i>
+                    Task Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="task-status" class="alert alert-info" style="display: none;">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span id="task-message">Task in progress...</span>
+                    </div>
+                </div>
+
+                <div id="task-results"></div>
+
+                <p class="text-muted mb-0">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Tasks are processed in the background. You can monitor detailed progress in
+                    <a href="http://localhost:5555" target="_blank">Flower</a>.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function triggerTask(taskType) {
+    const statusDiv = document.getElementById('task-status');
+    const messageSpan = document.getElementById('task-message');
+    const resultsDiv = document.getElementById('task-results');
+
+    // Show loading status
+    statusDiv.style.display = 'block';
+    statusDiv.className = 'alert alert-info';
+    messageSpan.textContent = `Starting ${taskType} fetch task...`;
+
+    try {
+        let endpoint;
+        switch(taskType) {
+            case 'users':
+                endpoint = '/api/tasks/fetch-users';
+                break;
+            case 'addresses':
+                endpoint = '/api/tasks/fetch-addresses';
+                break;
+            case 'credit-cards':
+                endpoint = '/api/tasks/fetch-credit-cards';
+                break;
+            case 'all':
+                endpoint = '/api/tasks/fetch-all';
+                break;
+            case 'delete-all':
+                endpoint = '/api/tasks/delete-all';
+                break;
+            default:
+                throw new Error('Unknown task type');
+        }
+
+        const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        // Show success status
+        statusDiv.className = 'alert alert-success';
+
+        if (Array.isArray(result)) {
+            messageSpan.textContent = `Started ${result.length} tasks successfully!`;
+
+            // Show task details
+            const taskList = result.map(task =>
+                `<li><strong>Task ID:</strong> ${task.task_id} - ${task.message}</li>`
+            ).join('');
+            resultsDiv.innerHTML = `<ul class="list-unstyled mt-2">${taskList}</ul>`;
+        } else {
+            messageSpan.textContent = result.message;
+            resultsDiv.innerHTML = `<p class="mt-2 mb-0"><strong>Task ID:</strong> ${result.task_id}</p>`;
+        }
+
+        // Refresh stats after a delay
+        setTimeout(() => {
+            window.location.reload();
+        }, 3000);
+
+    } catch (error) {
+        console.error('Error triggering task:', error);
+        statusDiv.className = 'alert alert-danger';
+        messageSpan.textContent = `Error starting ${taskType} task: ${error.message}`;
+        resultsDiv.innerHTML = '';
+    }
+}
+
+async function deleteData(dataType) {
+    const confirmation = confirm(`Are you sure you want to delete all ${dataType}? This action cannot be undone.`);
+    if (!confirmation) return;
+
+    const statusDiv = document.getElementById('task-status');
+    const messageSpan = document.getElementById('task-message');
+    const resultsDiv = document.getElementById('task-results');
+
+    // Show loading status
+    statusDiv.style.display = 'block';
+    statusDiv.className = 'alert alert-warning';
+    messageSpan.textContent = `Deleting ${dataType}...`;
+
+    try {
+        let endpoint;
+        switch(dataType) {
+            case 'users':
+                endpoint = '/api/users';
+                break;
+            case 'addresses':
+                endpoint = '/api/addresses';
+                break;
+            case 'credit-cards':
+                endpoint = '/api/credit-cards';
+                break;
+            default:
+                throw new Error('Unknown data type');
+        }
+
+        const response = await fetch(endpoint, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        // Show success status
+        statusDiv.className = 'alert alert-success';
+        messageSpan.textContent = result.message;
+        resultsDiv.innerHTML = `<p class="mt-2 mb-0"><strong>Deleted:</strong> ${result.deleted_count} records</p>`;
+
+        // Refresh page after a delay
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+
+    } catch (error) {
+        console.error('Error deleting data:', error);
+        statusDiv.className = 'alert alert-danger';
+        messageSpan.textContent = `Error deleting ${dataType}: ${error.message}`;
+        resultsDiv.innerHTML = '';
+    }
+}
+
+async function deleteAllData() {
+    const confirmation = confirm(`Are you sure you want to delete ALL DATA (users, addresses, credit cards)? This action cannot be undone.`);
+    if (!confirmation) return;
+
+    const statusDiv = document.getElementById('task-status');
+    const messageSpan = document.getElementById('task-message');
+    const resultsDiv = document.getElementById('task-results');
+
+    // Show loading status
+    statusDiv.style.display = 'block';
+    statusDiv.className = 'alert alert-warning';
+    messageSpan.textContent = 'Deleting all data...';
+
+    try {
+        const response = await fetch('/api/tasks/delete-all', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        // Show success status
+        statusDiv.className = 'alert alert-success';
+        if (Array.isArray(result) && result.length > 0) {
+            messageSpan.textContent = result[0].message;
+            resultsDiv.innerHTML = `<p class="mt-2 mb-0"><strong>Total Deleted:</strong> ${result[0].deleted_count} records</p>`;
+        } else {
+            messageSpan.textContent = 'All data deleted successfully';
+            resultsDiv.innerHTML = '';
+        }
+
+        // Refresh page after a delay
+        setTimeout(() => {
+            window.location.reload();
+        }, 2000);
+
+    } catch (error) {
+        console.error('Error deleting all data:', error);
+        statusDiv.className = 'alert alert-danger';
+        messageSpan.textContent = `Error deleting all data: ${error.message}`;
+        resultsDiv.innerHTML = '';
+    }
+}
+</script>
+{% endblock %}

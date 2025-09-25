@@ -1,0 +1,29 @@
+# Core dependencies
+celery==5.3.4
+redis==5.0.1
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+alembic==1.12.1
+requests==2.31.0
+python-dotenv==1.0.0
+
+# Web interface
+fastapi==0.104.1
+uvicorn==0.24.0
+jinja2==3.1.2
+
+# Development and testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+factory-boy==3.3.0
+
+# Linting and formatting
+black==23.11.0
+flake8==6.1.0
+mypy==1.7.1
+pre-commit==3.6.0
+
+# Monitoring (optional)
+flower==2.0.1
