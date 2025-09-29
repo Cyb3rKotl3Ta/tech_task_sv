@@ -5,8 +5,8 @@ from typing import Generator
 from sqlalchemy import create_engine, Engine
 from sqlalchemy.orm import sessionmaker, Session
 
-from .config import config
-from .models import Base
+from ..config import config
+from ..models import Base
 
 logger = logging.getLogger(__name__)
 
@@ -20,9 +20,7 @@ class DatabaseManager:
             pool_recycle=300,
         )
         self.SessionLocal = sessionmaker(
-            autocommit=False,
-            autoflush=False,
-            bind=self.engine
+            autocommit=False, autoflush=False, bind=self.engine
         )
 
     def create_tables(self) -> None:

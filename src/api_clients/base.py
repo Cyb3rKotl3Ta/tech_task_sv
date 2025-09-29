@@ -23,7 +23,7 @@ class BaseAPIClient(ABC):
             total=3,
             status_forcelist=[429, 500, 502, 503, 504],
             allowed_methods=["HEAD", "GET", "OPTIONS"],
-            backoff_factor=1
+            backoff_factor=1,
         )
 
         adapter = HTTPAdapter(max_retries=retry_strategy)
@@ -37,7 +37,7 @@ class BaseAPIClient(ABC):
         method: str,
         endpoint: str,
         params: Optional[Dict[str, Any]] = None,
-        json_data: Optional[Dict[str, Any]] = None
+        json_data: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         url = f"{self.base_url}/{endpoint.lstrip('/')}"
         logger.debug(f"Making {method} request to {url}")
@@ -48,7 +48,7 @@ class BaseAPIClient(ABC):
                 url=url,
                 params=params,
                 json=json_data,
-                timeout=self.timeout
+                timeout=self.timeout,
             )
             response.raise_for_status()
             return response.json()
@@ -57,7 +57,9 @@ class BaseAPIClient(ABC):
             logger.error(f"Request failed: {method} {url} - {str(e)}")
             raise
 
-    def _get(self, endpoint: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def _get(
+        self, endpoint: str, params: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         return self._make_request("GET", endpoint, params=params)
 
     def _post(self, endpoint: str, json_data: Dict[str, Any]) -> Dict[str, Any]:

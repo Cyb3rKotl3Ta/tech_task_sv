@@ -10,7 +10,9 @@ class Address(Base):
     __tablename__ = "addresses"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id"), nullable=False
+    )
 
     street_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     street_address: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)

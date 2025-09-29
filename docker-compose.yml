@@ -70,7 +70,7 @@ services:
   celery_worker:
     build: .
     container_name: user_data_celery_worker
-    command: celery -A src.celery_app worker --loglevel=info --concurrency=2 --queues=celery,users,addresses,credit_cards
+    command: celery -A src.celery.app worker --loglevel=info --concurrency=2 --queues=celery,users,addresses,credit_cards
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
@@ -94,7 +94,7 @@ services:
   celery_beat:
     build: .
     container_name: user_data_celery_beat
-    command: celery -A src.celery_app beat --loglevel=info
+    command: celery -A src.celery.app beat --loglevel=info
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432
@@ -120,7 +120,7 @@ services:
   flower:
     build: .
     container_name: user_data_flower
-    command: celery -A src.celery_app flower --port=5555
+    command: celery -A src.celery.app flower --port=5555
     environment:
       - DB_HOST=postgres
       - DB_PORT=5432

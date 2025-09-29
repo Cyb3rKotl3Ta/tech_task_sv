@@ -64,8 +64,8 @@ def sample_user_data():
         "company": {
             "name": "Acme Corp",
             "catchPhrase": "Quality products",
-            "bs": "innovative solutions"
-        }
+            "bs": "innovative solutions",
+        },
     }
 
 
@@ -82,22 +82,20 @@ def sample_address_data():
         "zip_code": "12345",
         "latitude": "37.7749",
         "longitude": "-122.4194",
-        "full_address": "123 Main St, Anytown, CA 12345"
+        "full_address": "123 Main St, Anytown, CA 12345",
     }
 
 
 @pytest.fixture
 def sample_credit_card_data():
-    return {
-        "credit_card_number": "1234567890123456",
-        "credit_card_type": "Visa"
-    }
+    return {"credit_card_number": "1234567890123456", "credit_card_type": "Visa"}
 
 
 @pytest.fixture
 def test_user(test_db_session):
     # Use unique external_id to avoid conflicts
     import time
+
     unique_id = int(time.time() * 1000) % 1000000  # Generate unique ID
     user = User(
         external_id=unique_id,
@@ -105,7 +103,7 @@ def test_user(test_db_session):
         username="testuser",
         email="test@example.com",
         phone="123-456-7890",
-        company_name="Test Company"
+        company_name="Test Company",
     )
     test_db_session.add(user)
     test_db_session.flush()  # Use flush instead of commit for better isolation
@@ -123,7 +121,7 @@ def test_address(test_db_session, test_user):
         zip_code="12345",
         latitude=37.7749,
         longitude=-122.4194,
-        full_address="123 Test St, Test City, Test State 12345"
+        full_address="123 Test St, Test City, Test State 12345",
     )
     test_db_session.add(address)
     test_db_session.flush()
@@ -135,7 +133,7 @@ def test_credit_card(test_db_session, test_user):
     card = CreditCard(
         user_id=test_user.id,
         credit_card_number="1234567890123456",
-        credit_card_type="Visa"
+        credit_card_type="Visa",
     )
     test_db_session.add(card)
     test_db_session.flush()

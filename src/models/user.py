@@ -17,7 +17,9 @@ class User(Base):
     phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     website: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     company_name: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-    company_catch_phrase: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    company_catch_phrase: Mapped[Optional[str]] = mapped_column(
+        String(200), nullable=True
+    )
     company_bs: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
 
     addresses: Mapped[List["Address"]] = relationship(
@@ -28,4 +30,6 @@ class User(Base):
     )
 
     def __repr__(self) -> str:
-        return f"<User(id={self.id}, external_id={self.external_id}, name='{self.name}')>"
+        return (
+            f"<User(id={self.id}, external_id={self.external_id}, name='{self.name}')>"
+        )

@@ -15,7 +15,6 @@ class FakerAPIClient(BaseAPIClient):
     def fetch_users(self, quantity: int = 10) -> List[Dict[str, Any]]:
         logger.info(f"Fetching {quantity} users from FakerAPI")
         try:
-            # FakerAPI limits quantity to 1000
             response = self._get("/users", params={"_quantity": min(quantity, 1000)})
             users = response.get("data", [])
             logger.info(f"Successfully fetched {len(users)} users from FakerAPI")
@@ -27,9 +26,13 @@ class FakerAPIClient(BaseAPIClient):
     def fetch_addresses(self, quantity: int = 10) -> List[Dict[str, Any]]:
         logger.info(f"Fetching {quantity} addresses from FakerAPI")
         try:
-            response = self._get("/addresses", params={"_quantity": min(quantity, 1000)})
+            response = self._get(
+                "/addresses", params={"_quantity": min(quantity, 1000)}
+            )
             addresses = response.get("data", [])
-            logger.info(f"Successfully fetched {len(addresses)} addresses from FakerAPI")
+            logger.info(
+                f"Successfully fetched {len(addresses)} addresses from FakerAPI"
+            )
             return addresses
         except Exception as e:
             logger.error(f"Failed to fetch addresses from FakerAPI: {str(e)}")
@@ -39,7 +42,13 @@ class FakerAPIClient(BaseAPIClient):
         # FakerAPI doesn't have credit card endpoint - generate realistic test data
         logger.info(f"Generating {quantity} fake credit cards")
 
-        credit_card_types = ["Visa", "Mastercard", "American Express", "Discover", "JCB"]
+        credit_card_types = [
+            "Visa",
+            "Mastercard",
+            "American Express",
+            "Discover",
+            "JCB",
+        ]
         credit_cards = []
 
         for i in range(min(quantity, 1000)):
@@ -51,7 +60,11 @@ class FakerAPIClient(BaseAPIClient):
             elif card_type == "Mastercard":
                 number = "5" + "".join([str(random.randint(0, 9)) for _ in range(15)])
             elif card_type == "American Express":
-                number = "3" + str(random.choice([4, 7])) + "".join([str(random.randint(0, 9)) for _ in range(13)])
+                number = (
+                    "3"
+                    + str(random.choice([4, 7]))
+                    + "".join([str(random.randint(0, 9)) for _ in range(13)])
+                )
             elif card_type == "Discover":
                 number = "6" + "".join([str(random.randint(0, 9)) for _ in range(15)])
             else:  # JCB

@@ -84,5 +84,6 @@ class TaskResponse(BaseModel):
 
 class DeleteResponse(BaseModel):
     message: str
-    deleted_count: int
-    status: str
+    deleted_users: int = 0
+    deleted_addresses: int = 0
+    deleted_credit_cards: int = 0

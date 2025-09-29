@@ -10,7 +10,9 @@ class CreditCard(Base):
     __tablename__ = "credit_cards"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id"), nullable=False
+    )
 
     credit_card_number: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     credit_card_type: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
@@ -19,5 +21,9 @@ class CreditCard(Base):
 
     def __repr__(self) -> str:
         # Mask credit card number for security
-        masked_number = f"****-****-****-{self.credit_card_number[-4:]}" if self.credit_card_number else "None"
+        masked_number = (
+            f"****-****-****-{self.credit_card_number[-4:]}"
+            if self.credit_card_number
+            else "None"
+        )
         return f"<CreditCard(id={self.id}, user_id={self.user_id}, type='{self.credit_card_type}', number='{masked_number}')>"

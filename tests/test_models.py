@@ -1,4 +1,5 @@
 """Test database models."""
+
 import pytest
 from sqlalchemy.exc import IntegrityError
 
@@ -11,10 +12,7 @@ class TestUser:
     def test_create_user(self, test_db_session):
         """Test creating a user."""
         user = User(
-            external_id=1,
-            name="John Doe",
-            username="johndoe",
-            email="john@example.com"
+            external_id=1, name="John Doe", username="johndoe", email="john@example.com"
         )
         test_db_session.add(user)
         test_db_session.commit()
@@ -35,7 +33,7 @@ class TestUser:
             email="jane@example.com",
             company_name="Acme Corp",
             company_catch_phrase="Quality products",
-            company_bs="innovative solutions"
+            company_bs="innovative solutions",
         )
         test_db_session.add(user)
         test_db_session.commit()
@@ -46,9 +44,20 @@ class TestUser:
 
     def test_unique_external_id(self, test_db_session):
         import time
+
         unique_id = int(time.time() * 1000) % 1000000
-        user1 = User(external_id=unique_id, name="User 1", username="user1", email="user1@example.com")
-        user2 = User(external_id=unique_id, name="User 2", username="user2", email="user2@example.com")
+        user1 = User(
+            external_id=unique_id,
+            name="User 1",
+            username="user1",
+            email="user1@example.com",
+        )
+        user2 = User(
+            external_id=unique_id,
+            name="User 2",
+            username="user2",
+            email="user2@example.com",
+        )
 
         test_db_session.add(user1)
         test_db_session.flush()
@@ -75,7 +84,7 @@ class TestAddress:
             street_address="123 Main St",
             state="CA",
             zip_code="12345",
-            country="US"
+            country="US",
         )
         test_db_session.add(address)
         test_db_session.commit()
@@ -91,7 +100,7 @@ class TestAddress:
             user_id=test_user.id,
             street_address="456 Oak Ave",
             latitude=37.7749,
-            longitude=-122.4194
+            longitude=-122.4194,
         )
         test_db_session.add(address)
         test_db_session.commit()
@@ -101,10 +110,7 @@ class TestAddress:
 
     def test_address_relationship(self, test_db_session, test_user):
         """Test address-user relationship."""
-        address = Address(
-            user_id=test_user.id,
-            street_address="789 Pine St"
-        )
+        address = Address(user_id=test_user.id, street_address="789 Pine St")
         test_db_session.add(address)
         test_db_session.flush()
 
@@ -127,7 +133,7 @@ class TestCreditCard:
         card = CreditCard(
             user_id=test_user.id,
             credit_card_number="1234567890123456",
-            credit_card_type="Visa"
+            credit_card_type="Visa",
         )
         test_db_session.add(card)
         test_db_session.commit()
@@ -143,7 +149,7 @@ class TestCreditCard:
         card = CreditCard(
             user_id=test_user.id,
             credit_card_number="9876543210987654",
-            credit_card_type="Mastercard"
+            credit_card_type="Mastercard",
         )
         test_db_session.add(card)
         test_db_session.commit()
@@ -175,13 +181,23 @@ class TestRelationships:
         test_db_session.commit()
 
         # Verify they exist
-        assert test_db_session.query(Address).filter_by(user_id=test_user.id).count() == 1
-        assert test_db_session.query(CreditCard).filter_by(user_id=test_user.id).count() == 1
+        assert (
+            test_db_session.query(Address).filter_by(user_id=test_user.id).count() == 1
+        )
+        assert (
+            test_db_session.query(CreditCard).filter_by(user_id=test_user.id).count()
+            == 1
+        )
 
         # Delete user
         test_db_session.delete(test_user)
         test_db_session.commit()
 
         # Verify cascade deletion
-        assert test_db_session.query(Address).filter_by(user_id=test_user.id).count() == 0
-        assert test_db_session.query(CreditCard).filter_by(user_id=test_user.id).count() == 0
+        assert (
+            test_db_session.query(Address).filter_by(user_id=test_user.id).count() == 0
+        )
+        assert (
+            test_db_session.query(CreditCard).filter_by(user_id=test_user.id).count()
+            == 0
+        )

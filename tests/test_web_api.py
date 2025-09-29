@@ -1,4 +1,5 @@
 """Test web API endpoints."""
+
 import pytest
 from unittest.mock import patch
 
@@ -8,7 +9,9 @@ from src.models import User, Address, CreditCard
 class TestWebAPI:
     """Test web API endpoints."""
 
-    def test_dashboard_page(self, test_client, test_user, test_address, test_credit_card):
+    def test_dashboard_page(
+        self, test_client, test_user, test_address, test_credit_card
+    ):
         """Test dashboard page."""
         response = test_client.get("/")
         assert response.status_code == 200
@@ -28,7 +31,9 @@ class TestWebAPI:
         assert response.status_code == 200
         assert test_user.name in response.text
 
-    def test_user_detail_page(self, test_client, test_user, test_address, test_credit_card):
+    def test_user_detail_page(
+        self, test_client, test_user, test_address, test_credit_card
+    ):
         """Test user detail page."""
         response = test_client.get(f"/users/{test_user.id}")
         assert response.status_code == 200
@@ -64,8 +69,12 @@ class TestWebAPI:
         assert len(data) >= 1
 
         # Find our test user in the response
-        test_user_data = next((user for user in data if user["id"] == test_user.id), None)
-        assert test_user_data is not None, f"Test user {test_user.id} not found in API response"
+        test_user_data = next(
+            (user for user in data if user["id"] == test_user.id), None
+        )
+        assert (
+            test_user_data is not None
+        ), f"Test user {test_user.id} not found in API response"
         assert test_user_data["name"] == test_user.name
         assert test_user_data["email"] == test_user.email
         assert "addresses" in test_user_data
@@ -105,8 +114,12 @@ class TestWebAPI:
         assert len(data) >= 1
 
         # Find our test address in the response
-        test_address_data = next((addr for addr in data if addr["id"] == test_address.id), None)
-        assert test_address_data is not None, f"Test address {test_address.id} not found in API response"
+        test_address_data = next(
+            (addr for addr in data if addr["id"] == test_address.id), None
+        )
+        assert (
+            test_address_data is not None
+        ), f"Test address {test_address.id} not found in API response"
         assert test_address_data["user_id"] == test_address.user_id
         assert test_address_data["street_address"] == test_address.street_address
 
@@ -131,12 +144,18 @@ class TestWebAPI:
         assert len(data) >= 1
 
         # Find our test credit card in the response
-        test_card_data = next((card for card in data if card["id"] == test_credit_card.id), None)
-        assert test_card_data is not None, f"Test credit card {test_credit_card.id} not found in API response"
+        test_card_data = next(
+            (card for card in data if card["id"] == test_credit_card.id), None
+        )
+        assert (
+            test_card_data is not None
+        ), f"Test credit card {test_credit_card.id} not found in API response"
         assert test_card_data["user_id"] == test_credit_card.user_id
         assert test_card_data["credit_card_type"] == test_credit_card.credit_card_type
 
-    def test_api_credit_cards_filtered_by_user(self, test_client, test_user, test_credit_card):
+    def test_api_credit_cards_filtered_by_user(
+        self, test_client, test_user, test_credit_card
+    ):
         """Test API credit cards endpoint filtered by user."""
         response = test_client.get(f"/api/credit-cards?user_id={test_user.id}")
         assert response.status_code == 200
@@ -157,7 +176,7 @@ class TestWebAPI:
         response = test_client.get("/api/users?limit=1000")
         assert response.status_code == 422
 
-    @patch("src.web.app._get_statistics")
+    @patch("src.controllers.user_controller.UserController.get_statistics")
     def test_dashboard_error_handling(self, mock_stats, test_client):
         """Test dashboard error handling."""
         mock_stats.side_effect = Exception("Database error")
@@ -165,7 +184,7 @@ class TestWebAPI:
         response = test_client.get("/")
         assert response.status_code == 500
 
-    @patch("src.web.app._get_statistics")
+    @patch("src.controllers.user_controller.UserController.get_statistics")
     def test_api_stats_error_handling(self, mock_stats, test_client):
         """Test API stats error handling."""
         mock_stats.side_effect = Exception("Database error")

@@ -7,7 +7,6 @@ from src.api_clients import FakerAPIClient
 
 
 class TestFakerAPIClient:
-
     def test_init(self):
         client = FakerAPIClient("https://fakerapi.it/api/v1", timeout=30)
         assert client.base_url == "https://fakerapi.it/api/v1"
@@ -26,7 +25,7 @@ class TestFakerAPIClient:
                     "username": "johndoe",
                     "email": "john@example.com",
                     "phone": "123-456-7890",
-                    "website": "example.com"
+                    "website": "example.com",
                 },
                 {
                     "id": 2,
@@ -35,9 +34,9 @@ class TestFakerAPIClient:
                     "username": "janesmith",
                     "email": "jane@example.com",
                     "phone": "098-765-4321",
-                    "website": "example2.com"
-                }
-            ]
+                    "website": "example2.com",
+                },
+            ],
         }
 
         requests_mock.get("https://fakerapi.it/api/v1/users", json=mock_response)
@@ -65,9 +64,9 @@ class TestFakerAPIClient:
                     "country_code": "US",
                     "zipcode": "12345",
                     "latitude": 37.7749,
-                    "longitude": -122.4194
+                    "longitude": -122.4194,
                 }
-            ]
+            ],
         }
 
         requests_mock.get("https://fakerapi.it/api/v1/addresses", json=mock_response)
@@ -89,7 +88,13 @@ class TestFakerAPIClient:
         for card in cards:
             assert "type" in card
             assert "number" in card
-            assert card["type"] in ["Visa", "Mastercard", "American Express", "Discover", "JCB"]
+            assert card["type"] in [
+                "Visa",
+                "Mastercard",
+                "American Express",
+                "Discover",
+                "JCB",
+            ]
             assert len(card["number"]) >= 13  # Minimum credit card number length
 
     def test_fetch_single_user_success(self, requests_mock):
@@ -103,9 +108,9 @@ class TestFakerAPIClient:
                     "firstname": "John",
                     "lastname": "Doe",
                     "username": "johndoe",
-                    "email": "john@example.com"
+                    "email": "john@example.com",
                 }
-            ]
+            ],
         }
 
         requests_mock.get("https://fakerapi.it/api/v1/users", json=mock_response)
@@ -133,4 +138,4 @@ class TestFakerAPIClient:
         client.fetch_users(quantity=2000)  # Should be limited to 1000
 
         # Check that the request was made with _quantity=1000
-        assert requests_mock.last_request.qs['_quantity'] == ['1000']
+        assert requests_mock.last_request.qs["_quantity"] == ["1000"]
